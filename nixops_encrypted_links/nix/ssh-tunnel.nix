@@ -74,7 +74,7 @@ with lib;
       wantedBy = [ "multi-user.target" "encrypted-links.target" ];
       partOf = [ "encrypted-links.target" ];
       after = [ "network-interfaces.target" ];
-      path = [ pkgs.iproute pkgs.openssh ];
+      path = [ pkgs.iproute2 pkgs.openssh ];
       # FIXME: ensure that the remote tunnel device is free
 
       script = let
