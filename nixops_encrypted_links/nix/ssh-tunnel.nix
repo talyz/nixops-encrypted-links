@@ -67,14 +67,13 @@ with lib;
     # Convenience target to stop/start all tunnels.
     systemd.targets.encrypted-links =
       { description = "All Encrypted Links";
-        wantedBy = [ "network.target" ];
+        requires = [ "network-online.target" ];
       };
 
     systemd.services = flip mapAttrs' config.networking.p2pTunnels.ssh (n: v: nameValuePair "ssh-tunnel-${n}" {
       wantedBy = [ "multi-user.target" "encrypted-links.target" ];
       partOf = [ "encrypted-links.target" ];
-      after = [ "network.target" ];
-      path = [ pkgs.iproute2 pkgs.openssh ];
+      path = [ pkgs.iproute2 pkgs.iputils pkgs.openssh ];
       # FIXME: ensure that the remote tunnel device is free
 
       script = let
@@ -94,6 +93,13 @@ with lib;
        + " -w ${toString v.localTunnel}:${toString v.remoteTunnel}"
        + " ${v.target} -p ${toString v.targetPort}"
        + " '${remoteCommand}'";
+
+      postStart = ''
+        while ! ping ${v.remoteIPv4} -c 1 2>/dev/null; do
+          sleep 1
+          (( i++ < 5 )) || exit 1
+        done
+      '';
 
       serviceConfig =
         { Restart = "always";
