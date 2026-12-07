@@ -106,7 +106,7 @@ def mk_matrix(d: Deployment) -> Dict[str, List[Dict[Tuple[str, ...], Any]]]:
         for r2 in active_resources.values():
             ip = m.address_to(r2)
             if ip:
-                hosts[m.name][ip] += [r2.name, r2.name + "-unencrypted"]
+                hosts[m.name][ip] += [r2.name + "-unencrypted"]
 
         # Always use the encrypted/unencrypted suffixes for aliases rather
         # than for the canonical name!
